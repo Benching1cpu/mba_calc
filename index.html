@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MBA Marks-to-Percentile Calculator | CAT, NMAT, XAT, SNAP, CET</title>
+  <title>MBA Marks-to-Percentile Calculator | CAT, NMAT, XAT, SNAP, CMAT</title>
   <style>
     /* ==========================================================================
        Design Tokens & Base Reset (Dark Slate/Zinc Theme + Indigo/Emerald Accents)
@@ -653,7 +653,10 @@
       display: block;
       overflow: visible;
       cursor: crosshair;
-      touch-action: none;
+      /* Allow vertical page scrolling on touch; horizontal drags scrub the curve */
+      touch-action: pan-y;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
     }
 
     .chart-legend {
@@ -805,7 +808,7 @@
           <div class="brand-icon" aria-hidden="true">%</div>
           <div>
             <h1 class="app-title">MBA Marks-to-Percentile Calculator</h1>
-            <p class="app-subtitle">Instant historical percentile estimates across CAT, NMAT, XAT, SNAP &amp; MAH MBA CET</p>
+            <p class="app-subtitle">Instant historical percentile estimates across CAT, NMAT, XAT, SNAP &amp; CMAT</p>
           </div>
         </div>
       </div>
@@ -825,8 +828,8 @@
       <button class="exam-tab" role="tab" aria-selected="false" data-exam="SNAP">
         <span class="exam-tab-dot"></span>SNAP
       </button>
-      <button class="exam-tab" role="tab" aria-selected="false" data-exam="CET">
-        <span class="exam-tab-dot"></span>MAH MBA CET
+      <button class="exam-tab" role="tab" aria-selected="false" data-exam="CMAT">
+        <span class="exam-tab-dot"></span>CMAT
       </button>
     </nav>
 
@@ -1080,7 +1083,7 @@
           step: 0.25,
           defaultScore: 34,
           hasDifficulty: true,
-          pattern: "Part 1: 75 Qs • +1 / -0.25 (-0.10 after 8 unattempted) • GK excluded",
+          pattern: "Part 1: 75 Qs • +1 / -0.25 • First 12 skips free, then -0.10 per unanswered • GK excluded",
           source: "Historical Trends: XAT 2023–2026",
           diffMeta: {
             tough: "Tough Paper",
@@ -1140,36 +1143,22 @@
           }
         },
 
-        CET: {
-          name: "MAH MBA CET",
-          fullName: "MAH MBA CET",
-          min: 0,
-          max: 200,
+        CMAT: {
+          name: "CMAT",
+          fullName: "CMAT",
+          min: -100,
+          max: 400,
           step: 1,
-          defaultScore: 110,
-          hasDifficulty: true,
-          pattern: "200 Qs • +1 / 0 (No negative marking) • Max 200 marks",
-          source: "Historical Trends: MAH MBA CET 2023–2026",
-          diffMeta: {
-            tough: "Tough Paper",
-            moderate: "Moderate (Avg)",
-            easy: "Easy Paper"
-          },
+          defaultScore: 270,
+          hasDifficulty: false,
+          curveNote: "Estimated percentile mapping from CMAT 2024–2025 score bands",
+          pattern: "100 Qs • +4 / -1 • No penalty for unanswered • Max 400 marks",
+          source: "Estimated Score Bands: CMAT 2024–2025",
           curves: {
             moderate: [
-              [0, 0.5], [30, 15], [48, 50], [58, 60], [68, 70], [80, 80],
-              [88, 85], [97, 90], [109, 95], [117, 97], [122, 98], [130, 99],
-              [135, 99.5], [143, 99.9], [149, 99.95], [156, 99.99], [200, 100]
-            ],
-            tough: [
-              [0, 0.5], [25, 18], [42, 50], [52, 60], [62, 70], [74, 80],
-              [82, 85], [91, 90], [103, 95], [111, 97], [117, 98], [125, 99],
-              [130, 99.5], [138, 99.9], [144, 99.95], [150, 99.99], [200, 100]
-            ],
-            easy: [
-              [0, 0.5], [35, 14], [54, 50], [64, 60], [75, 70], [87, 80],
-              [95, 85], [104, 90], [115, 95], [123, 97], [128, 98], [135, 99],
-              [141, 99.5], [149, 99.9], [155, 99.95], [162, 99.99], [200, 100]
+              [-100, 0.5], [0, 1], [116, 51], [128, 55], [140, 60], [155, 65],
+              [170, 70], [185, 75], [200, 80], [201, 81], [240, 85], [280, 89],
+              [281, 90], [310, 95], [340, 99.99], [345, 99.995], [350, 100], [400, 100]
             ]
           }
         }
@@ -1186,7 +1175,7 @@
           NMAT: EXAMS.NMAT.defaultScore,
           XAT: EXAMS.XAT.defaultScore,
           SNAP: EXAMS.SNAP.defaultScore,
-          CET: EXAMS.CET.defaultScore
+          CMAT: EXAMS.CMAT.defaultScore
         }
       };
 
@@ -1540,7 +1529,7 @@
           els.tierBadge.textContent = tier.text;
           els.tierBadge.className = `tier-badge ${tier.cls}`.trim();
 
-          // Historical Range (for CAT, XAT, SNAP, CET) or Fixed Curve Note (for NMAT)
+          // Historical Range (for CAT, XAT, SNAP) or score-to-percentile note (for NMAT and CMAT)
           if (exam.hasDifficulty) {
             const pEasy = interpolatePercentile(score, exam.curves.easy);
             const pTough = interpolatePercentile(score, exam.curves.tough);
@@ -1552,7 +1541,7 @@
             `;
           } else {
             els.historicalRangeRow.innerHTML = `
-              <span class="range-pill">Fixed GMAC scaled score mapping &bull; 36–360 scale</span>
+              <span class="range-pill">${exam.curveNote || "Fixed GMAC scaled score mapping &bull; 36–360 scale"}</span>
             `;
           }
 
@@ -1619,7 +1608,7 @@
         } else {
           els.difficultyLabel.textContent = "Percentile Curve";
           els.difficultyToggle.classList.add("hidden");
-          els.nmatBadge.classList.remove("hidden");
+          els.nmatBadge.classList.toggle("hidden", examKey !== "NMAT");
         }
 
         // Pattern & Source info
@@ -1711,24 +1700,67 @@
         renderAll(true);
       }
 
+      // Touch: wait to see if the gesture is horizontal (scrub) or vertical (page scroll).
+      // Mouse/pen: start scrubbing immediately on primary button.
+      let activePointerId = null;
+      let startX = 0, startY = 0;
+      let pendingTouch = false;
+      const DRAG_THRESHOLD = 6;
+
+      function endChartDrag(e) {
+        if (e && activePointerId !== null && e.pointerId !== activePointerId) return;
+        if (activePointerId !== null && els.curveSvg.hasPointerCapture &&
+            els.curveSvg.hasPointerCapture(activePointerId)) {
+          try { els.curveSvg.releasePointerCapture(activePointerId); } catch (_) {}
+        }
+        isDraggingChart = false;
+        pendingTouch = false;
+        activePointerId = null;
+      }
+
       els.curveSvg.addEventListener("pointerdown", (e) => {
+        if (activePointerId !== null) return; // ignore extra fingers
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        activePointerId = e.pointerId;
+        startX = e.clientX;
+        startY = e.clientY;
+        if (e.pointerType === "touch") {
+          pendingTouch = true; // decide on first movement
+          return;
+        }
+        e.preventDefault();
         isDraggingChart = true;
-        els.curveSvg.setPointerCapture(e.pointerId);
+        try { els.curveSvg.setPointerCapture(e.pointerId); } catch (_) {}
         updateScoreFromPointer(e.clientX);
       });
 
       els.curveSvg.addEventListener("pointermove", (e) => {
+        if (e.pointerId !== activePointerId) return;
+        if (pendingTouch) {
+          const dx = Math.abs(e.clientX - startX);
+          const dy = Math.abs(e.clientY - startY);
+          if (dx < DRAG_THRESHOLD && dy < DRAG_THRESHOLD) return;
+          pendingTouch = false;
+          if (dx > dy) {
+            isDraggingChart = true;
+            try { els.curveSvg.setPointerCapture(e.pointerId); } catch (_) {}
+          } else {
+            endChartDrag(); // vertical swipe: let the browser scroll
+            return;
+          }
+        }
         if (!isDraggingChart) return;
         updateScoreFromPointer(e.clientX);
       });
 
-      els.curveSvg.addEventListener("pointerup", () => {
-        isDraggingChart = false;
+      els.curveSvg.addEventListener("pointerup", (e) => {
+        if (e.pointerId !== activePointerId) return;
+        if (pendingTouch) updateScoreFromPointer(e.clientX); // simple tap selects
+        endChartDrag(e);
       });
 
-      els.curveSvg.addEventListener("pointercancel", () => {
-        isDraggingChart = false;
-      });
+      els.curveSvg.addEventListener("pointercancel", endChartDrag);
+      els.curveSvg.addEventListener("lostpointercapture", endChartDrag);
 
       /* ========================================================================
          9. Initialize Default View (CAT)
